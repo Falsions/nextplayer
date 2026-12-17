@@ -292,7 +292,8 @@ internal fun MediaPlayerControls(
 
     BackHandler {
         when {
-            overlayView == OverlayView.PLAYBACK_STATS -> showOverlay(OverlayView.MORE_OPTIONS)
+            overlayView == OverlayView.PLAYBACK_STATS ||
+                overlayView == OverlayView.TOP_ZONE_SEEK_INPUT -> showOverlay(OverlayView.MORE_OPTIONS)
 
             overlayView != null -> dismissOverlay()
 
