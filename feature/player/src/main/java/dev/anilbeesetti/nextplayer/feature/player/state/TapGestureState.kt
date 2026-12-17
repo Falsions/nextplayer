@@ -27,6 +27,7 @@ fun rememberTapGestureState(
     player: Player,
     doubleTapGesture: DoubleTapGesture,
     seekIncrementMillis: Long,
+    topZoneSeekIncrementMillis: Long,
     useLongPressGesture: Boolean,
     longPressSpeed: Float,
 ): TapGestureState {
@@ -36,6 +37,7 @@ fun rememberTapGestureState(
             player = player,
             doubleTapGesture = doubleTapGesture,
             seekIncrementMillis = seekIncrementMillis,
+            topZoneSeekIncrementMillis = topZoneSeekIncrementMillis,
             useLongPressGesture = useLongPressGesture,
             longPressSpeed = longPressSpeed,
             coroutineScope = coroutineScope,
@@ -48,6 +50,7 @@ fun rememberTapGestureState(
 class TapGestureState(
     private val player: Player,
     private val seekIncrementMillis: Long,
+    private val topZoneSeekIncrementMillis: Long,
     private val useLongPressGesture: Boolean = true,
     private val coroutineScope: CoroutineScope,
     val longPressSpeed: Float = 2.0f,
@@ -85,6 +88,10 @@ class TapGestureState(
 
             DoubleTapGesture.NONE -> return
         }
+
+        // Double tap in the top part of the screen uses its own, separately configured seek amount.
+        val isTopZone = offset.y / size.height < TOP_ZONE_FRACTION
+        val seekIncrementMillis = if (isTopZone) topZoneSeekIncrementMillis else seekIncrementMillis
 
         when (action) {
             DoubleTapAction.SEEK_BACKWARD -> {
@@ -139,6 +146,8 @@ class TapGestureState(
         }
     }
 }
+
+private const val TOP_ZONE_FRACTION = 0.25f
 
 enum class DoubleTapAction {
     SEEK_BACKWARD,
