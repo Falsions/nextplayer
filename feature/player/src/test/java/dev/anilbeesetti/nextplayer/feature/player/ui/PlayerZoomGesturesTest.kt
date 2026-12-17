@@ -84,6 +84,7 @@ class PlayerZoomGesturesTest {
                     tapGestureState = TapGestureState(
                         player,
                         10_000,
+                        30_000,
                         coroutineScope = scope,
                         doubleTapGesture = DoubleTapGesture.NONE,
                     ),
