@@ -175,6 +175,7 @@
     <string name="embedded_styles_desc">Apply the embedded styles that are present in subtitle files, such as ASS and so on</string>
     <string name="controller_timeout">Controller timeout</string>
     <string name="seek_increment">Seek increment</string>
+    <string name="top_zone_seek_increment">Seek increment (top of screen)</string>
     <string name="seconds">%1$s seconds</string>
     <string name="share">Share</string>
     <string name="error_sharing_video">Could not share this video</string>
@@ -326,6 +327,7 @@
     <string name="select_all">Select all</string>
     <string name="deselect_all">Deselect all</string>
     <string name="reset_seek_increment">Reset seek increment</string>
+    <string name="reset_top_zone_seek_increment">Reset top-of-screen seek increment</string>
     <string name="reset_controller_timeout">Reset controller timeout</string>
     <string name="reset_default_playback_speed">Reset default playback speed</string>
     <string name="seek_gesture_sensitivity">Seek gesture sensitivity</string>
