@@ -150,6 +150,9 @@
     <string name="crop">Обрезать</string>
     <string name="decoder">Декодер</string>
     <string name="seek_increment">Время перемотки</string>
+    <string name="seek_amount_input_title">Точное время перемотки</string>
+    <string name="seek_amount_range_hint">От %1$d до %2$d секунд</string>
+    <string name="enter_exact_seconds">Ввести точное значение</string>
     <string name="top_zone_seek_increment">Перемотка двойным тапом (верхняя половина экрана)</string>
     <string name="decoder_priority">Приоритетные декодеры</string>
     <string name="long_press_gesture">Жест длительного нажатия</string>
