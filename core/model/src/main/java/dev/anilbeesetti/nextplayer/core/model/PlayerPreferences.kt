@@ -33,6 +33,7 @@ data class PlayerPreferences(
     val useLongPressControls: Boolean = false,
     val longPressControlsSpeed: Float = 2.0f,
     val seekIncrement: Int = DEFAULT_SEEK_INCREMENT,
+    val topZoneSeekIncrement: Int = DEFAULT_TOP_ZONE_SEEK_INCREMENT,
     val seekSensitivity: Float = DEFAULT_SEEK_SENSITIVITY,
     val volumeGestureSensitivity: Float = DEFAULT_VOLUME_GESTURE_SENSITIVITY,
     val brightnessGestureSensitivity: Float = DEFAULT_BRIGHTNESS_GESTURE_SENSITIVITY,
@@ -66,6 +67,7 @@ data class PlayerPreferences(
 
     companion object {
         const val DEFAULT_SEEK_INCREMENT = 10
+        const val DEFAULT_TOP_ZONE_SEEK_INCREMENT = 30
         const val DEFAULT_SEEK_SENSITIVITY = 0.50f
         const val DEFAULT_VOLUME_GESTURE_SENSITIVITY = 0.50f
         const val DEFAULT_BRIGHTNESS_GESTURE_SENSITIVITY = 0.50f
