@@ -68,6 +68,8 @@ data class PlayerPreferences(
     companion object {
         const val DEFAULT_SEEK_INCREMENT = 10
         const val DEFAULT_TOP_ZONE_SEEK_INCREMENT = 30
+        const val MIN_TOP_ZONE_SEEK_INCREMENT = 1
+        const val MAX_TOP_ZONE_SEEK_INCREMENT = 300
         const val DEFAULT_SEEK_SENSITIVITY = 0.50f
         const val DEFAULT_VOLUME_GESTURE_SENSITIVITY = 0.50f
         const val DEFAULT_BRIGHTNESS_GESTURE_SENSITIVITY = 0.50f
