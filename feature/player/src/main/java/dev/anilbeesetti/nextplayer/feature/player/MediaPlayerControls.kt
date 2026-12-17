@@ -257,6 +257,8 @@ internal fun MediaPlayerControls(
                 hdrEnabled = state.decoderServiceState.hdrEnabled,
                 hdrSwitchInProgress = state.decoderServiceState.hdrSwitchInProgress,
                 onHdrEnabledChange = onHdrEnabledChange,
+                topZoneSeekIncrement = playerPreferences.topZoneSeekIncrement,
+                onTopZoneSeekIncrementChange = { onAction(PlayerAction.UpdateTopZoneSeekIncrement(it)) },
                 videoContentScale = videoZoomAndContentScaleState.videoContentScale,
                 renamedVideoTitles = state.renamedVideoTitles,
                 inlineActionCount = inlineActionCount,
