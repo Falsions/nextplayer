@@ -255,7 +255,10 @@ internal class SettingsBackupCodec(private val subtitleEncodings: Set<String>) {
 
             "seekIncrement" -> number != null && number in 1.0..60.0
 
-            "topZoneSeekIncrement" -> number != null && number in 1.0..300.0
+            "topZoneSeekIncrement" ->
+                number != null &&
+                    number in PlayerPreferences.MIN_TOP_ZONE_SEEK_INCREMENT.toDouble()..
+                    PlayerPreferences.MAX_TOP_ZONE_SEEK_INCREMENT.toDouble()
 
             "controllerAutoHideTimeout" -> number != null && number in 0.0..600.0
 
