@@ -150,6 +150,7 @@
     <string name="crop">Обрезать</string>
     <string name="decoder">Декодер</string>
     <string name="seek_increment">Время перемотки</string>
+    <string name="top_zone_seek_increment">Перемотка двойным тапом (верхняя половина экрана)</string>
     <string name="decoder_priority">Приоритетные декодеры</string>
     <string name="long_press_gesture">Жест длительного нажатия</string>
     <string name="fast_playback_speed">%.1fx скорость</string>
@@ -242,6 +243,7 @@
     <string name="select_all">Выбрать всё</string>
     <string name="deselect_all">Снять выделение</string>
     <string name="reset_seek_increment">Сбросить шаг перемотки</string>
+    <string name="reset_top_zone_seek_increment">Сбросить перемотку верхней половины экрана</string>
     <string name="reset_controller_timeout">Сбросить время скрытия интерфейса</string>
     <string name="reset_default_playback_speed">Сбросить скорость по умолчанию</string>
     <string name="shuffle_on">Перемешивание включено</string>
