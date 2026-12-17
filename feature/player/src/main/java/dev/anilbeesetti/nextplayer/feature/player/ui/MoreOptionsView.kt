@@ -12,16 +12,20 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +57,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
+import dev.anilbeesetti.nextplayer.core.model.PlayerPreferences
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.requestFocusUntilLanded
 import dev.anilbeesetti.nextplayer.core.ui.components.tvFocusRing
@@ -187,6 +192,7 @@ private fun MoreOptionsButtons(
                     TopZoneSeekSetting(
                         seconds = topZoneSeekIncrement,
                         onSecondsChange = onTopZoneSeekIncrementChange,
+                        onEditClick = { onOptionClick(OverlayView.TOP_ZONE_SEEK_INPUT) },
                     )
                 }
             }
@@ -282,7 +288,11 @@ private fun MoreOptionButton(label: String, painter: Painter, onClick: (() -> Un
 }
 
 @Composable
-private fun TopZoneSeekSetting(seconds: Int, onSecondsChange: (Int) -> Unit) {
+private fun TopZoneSeekSetting(
+    seconds: Int,
+    onSecondsChange: (Int) -> Unit,
+    onEditClick: () -> Unit,
+) {
     // Keep the dragged value locally and save it once the finger is lifted.
     var sliderValue by remember(seconds) { mutableFloatStateOf(seconds.toFloat()) }
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -296,13 +306,26 @@ private fun TopZoneSeekSetting(seconds: Int, onSecondsChange: (Int) -> Unit) {
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Text(
-                text = stringResource(R.string.seconds, sliderValue.toInt()),
-                style = MaterialTheme.typography.labelLarge,
-            )
+            // Tapping the value opens the numeric keypad for typing an exact amount.
+            FilledTonalButton(
+                onClick = onEditClick,
+                modifier = Modifier.tvFocusRing(),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.seconds, sliderValue.toInt()),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(
+                    imageVector = NextIcons.Edit,
+                    contentDescription = stringResource(R.string.enter_exact_seconds),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
         Slider(
-            value = sliderValue,
+            value = sliderValue.coerceIn(TopZoneSeekMin, TopZoneSeekMax),
             onValueChange = { sliderValue = it },
             onValueChangeFinished = { onSecondsChange(sliderValue.toInt()) },
             valueRange = TopZoneSeekMin..TopZoneSeekMax,
@@ -313,5 +336,5 @@ private fun TopZoneSeekSetting(seconds: Int, onSecondsChange: (Int) -> Unit) {
 }
 
 private const val TopZoneSeekMin = 5f
-private const val TopZoneSeekMax = 300f
+private val TopZoneSeekMax = PlayerPreferences.MAX_TOP_ZONE_SEEK_INCREMENT.toFloat()
 private const val TopZoneSeekStep = 5f

@@ -115,6 +115,18 @@ internal fun BoxScope.OverlayShowView(
         onTopZoneSeekIncrementChange = onTopZoneSeekIncrementChange,
     )
 
+    if (topZoneSeekIncrement != null && onTopZoneSeekIncrementChange != null) {
+        SeekAmountInputView(
+            show = overlayView == OverlayView.TOP_ZONE_SEEK_INPUT,
+            seconds = topZoneSeekIncrement,
+            onConfirm = {
+                onTopZoneSeekIncrementChange(it)
+                onShowOverlay(OverlayView.MORE_OPTIONS)
+            },
+            onBack = { onShowOverlay(OverlayView.MORE_OPTIONS) },
+        )
+    }
+
     ChaptersView(
         show = overlayView == OverlayView.CHAPTERS,
         chapters = chapters,
@@ -136,4 +148,5 @@ enum class OverlayView {
     CHAPTERS,
     MORE_OPTIONS,
     PLAYBACK_STATS,
+    TOP_ZONE_SEEK_INPUT,
 }
