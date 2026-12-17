@@ -3,6 +3,7 @@ package dev.anilbeesetti.nextplayer.feature.player.state
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -43,6 +44,9 @@ fun rememberTapGestureState(
             coroutineScope = coroutineScope,
         )
     }
+    SideEffect {
+        tapGestureState.topZoneSeekIncrementMillis = topZoneSeekIncrementMillis
+    }
     return tapGestureState
 }
 
@@ -50,7 +54,7 @@ fun rememberTapGestureState(
 class TapGestureState(
     private val player: Player,
     private val seekIncrementMillis: Long,
-    private val topZoneSeekIncrementMillis: Long,
+    var topZoneSeekIncrementMillis: Long,
     private val useLongPressGesture: Boolean = true,
     private val coroutineScope: CoroutineScope,
     val longPressSpeed: Float = 2.0f,
@@ -147,7 +151,7 @@ class TapGestureState(
     }
 }
 
-private const val TOP_ZONE_FRACTION = 0.25f
+private const val TOP_ZONE_FRACTION = 0.5f
 
 enum class DoubleTapAction {
     SEEK_BACKWARD,
