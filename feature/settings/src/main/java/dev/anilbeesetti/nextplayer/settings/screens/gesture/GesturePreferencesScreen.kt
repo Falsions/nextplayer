@@ -320,7 +320,8 @@ private fun GesturePreferencesScreenContent(
                     isLastItem = true,
                     icon = NextIcons.Replay,
                     value = state.preferences.topZoneSeekIncrement.toFloat(),
-                    valueRange = 1.0f..300.0f,
+                    valueRange = PlayerPreferences.MIN_TOP_ZONE_SEEK_INCREMENT.toFloat()..
+                        PlayerPreferences.MAX_TOP_ZONE_SEEK_INCREMENT.toFloat(),
                     onValueChange = {
                         onAction(GesturePreferencesUiEvent.UpdateTopZoneSeekIncrement(it.toInt()))
                     },
