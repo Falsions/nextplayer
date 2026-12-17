@@ -175,6 +175,9 @@
     <string name="embedded_styles_desc">Apply the embedded styles that are present in subtitle files, such as ASS and so on</string>
     <string name="controller_timeout">Controller timeout</string>
     <string name="seek_increment">Seek increment</string>
+    <string name="seek_amount_input_title">Exact seek time</string>
+    <string name="seek_amount_range_hint">From %1$d to %2$d seconds</string>
+    <string name="enter_exact_seconds">Enter exact value</string>
     <string name="top_zone_seek_increment">Double-tap seek, top half of screen</string>
     <string name="seconds">%1$s seconds</string>
     <string name="share">Share</string>
