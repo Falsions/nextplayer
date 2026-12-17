@@ -25,11 +25,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,6 +73,8 @@ fun BoxScope.MoreOptionsView(
     hdrEnabled: Boolean = false,
     hdrSwitchInProgress: Boolean = false,
     onHdrEnabledChange: ((Boolean) -> Unit)? = null,
+    topZoneSeekIncrement: Int? = null,
+    onTopZoneSeekIncrementChange: ((Int) -> Unit)? = null,
 ) {
     val buttonsFocusRequester = remember { FocusRequester() }
     val infoFocusRequester = remember { FocusRequester() }
@@ -134,6 +140,8 @@ fun BoxScope.MoreOptionsView(
                         hdrEnabled = hdrEnabled,
                         hdrSwitchInProgress = hdrSwitchInProgress,
                         onHdrEnabledChange = onHdrEnabledChange,
+                        topZoneSeekIncrement = topZoneSeekIncrement,
+                        onTopZoneSeekIncrementChange = onTopZoneSeekIncrementChange,
                     )
                 }
             }
@@ -152,6 +160,8 @@ private fun MoreOptionsButtons(
     hdrEnabled: Boolean,
     hdrSwitchInProgress: Boolean,
     onHdrEnabledChange: ((Boolean) -> Unit)?,
+    topZoneSeekIncrement: Int?,
+    onTopZoneSeekIncrementChange: ((Int) -> Unit)?,
 ) {
     val trackOptions = PlayerTopAction.entries.drop(inlineActionCount)
     val minColumnWidth = 72.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -169,6 +179,17 @@ private fun MoreOptionsButtons(
             horizontalArrangement = Arrangement.spacedBy(columnGap),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (topZoneSeekIncrement != null && onTopZoneSeekIncrementChange != null) {
+                item(
+                    key = R.string.top_zone_seek_increment,
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
+                    TopZoneSeekSetting(
+                        seconds = topZoneSeekIncrement,
+                        onSecondsChange = onTopZoneSeekIncrementChange,
+                    )
+                }
+            }
             items(
                 items = trackOptions,
                 key = { it.labelRes },
@@ -259,3 +280,38 @@ private fun MoreOptionButton(label: String, painter: Painter, onClick: (() -> Un
         )
     }
 }
+
+@Composable
+private fun TopZoneSeekSetting(seconds: Int, onSecondsChange: (Int) -> Unit) {
+    // Keep the dragged value locally and save it once the finger is lifted.
+    var sliderValue by remember(seconds) { mutableFloatStateOf(seconds.toFloat()) }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(R.string.top_zone_seek_increment),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text = stringResource(R.string.seconds, sliderValue.toInt()),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+        Slider(
+            value = sliderValue,
+            onValueChange = { sliderValue = it },
+            onValueChangeFinished = { onSecondsChange(sliderValue.toInt()) },
+            valueRange = TopZoneSeekMin..TopZoneSeekMax,
+            steps = ((TopZoneSeekMax - TopZoneSeekMin) / TopZoneSeekStep).toInt() - 1,
+            modifier = Modifier.tvFocusRing(),
+        )
+    }
+}
+
+private const val TopZoneSeekMin = 5f
+private const val TopZoneSeekMax = 300f
+private const val TopZoneSeekStep = 5f

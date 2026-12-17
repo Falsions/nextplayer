@@ -38,6 +38,8 @@ internal fun BoxScope.OverlayShowView(
     hdrEnabled: Boolean = false,
     hdrSwitchInProgress: Boolean = false,
     onHdrEnabledChange: ((Boolean) -> Unit)? = null,
+    topZoneSeekIncrement: Int? = null,
+    onTopZoneSeekIncrementChange: ((Int) -> Unit)? = null,
 ) {
     Box(
         modifier = Modifier
@@ -109,6 +111,8 @@ internal fun BoxScope.OverlayShowView(
         hdrEnabled = hdrEnabled,
         hdrSwitchInProgress = hdrSwitchInProgress,
         onHdrEnabledChange = onHdrEnabledChange,
+        topZoneSeekIncrement = topZoneSeekIncrement,
+        onTopZoneSeekIncrementChange = onTopZoneSeekIncrementChange,
     )
 
     ChaptersView(
