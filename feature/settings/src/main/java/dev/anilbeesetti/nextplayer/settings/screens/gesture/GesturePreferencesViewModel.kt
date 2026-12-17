@@ -70,6 +70,7 @@ class GesturePreferencesViewModel(
                 )
 
             is GesturePreferencesUiEvent.UpdateSeekIncrement -> updateSeekIncrement(action.value)
+            is GesturePreferencesUiEvent.UpdateTopZoneSeekIncrement -> updateTopZoneSeekIncrement(action.value)
 
             is GesturePreferencesUiEvent.UpdateSeekSensitivity -> updateSeekSensitivity(
                 action.value,
@@ -173,6 +174,12 @@ class GesturePreferencesViewModel(
         }
     }
 
+    private fun updateTopZoneSeekIncrement(value: Int) {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences { it.copy(topZoneSeekIncrement = value) }
+        }
+    }
+
     private fun updateSeekSensitivity(value: Float) {
         viewModelScope.launch {
             preferencesRepository.updatePlayerPreferences {
@@ -223,6 +230,7 @@ sealed interface GesturePreferencesUiEvent {
     data object ToggleEnablePanGesture : GesturePreferencesUiEvent
     data class UpdateLongPressControlsSpeed(val value: Float) : GesturePreferencesUiEvent
     data class UpdateSeekIncrement(val value: Int) : GesturePreferencesUiEvent
+    data class UpdateTopZoneSeekIncrement(val value: Int) : GesturePreferencesUiEvent
     data class UpdateSeekSensitivity(val value: Float) : GesturePreferencesUiEvent
     data class UpdateVolumeGestureSensitivity(val value: Float) : GesturePreferencesUiEvent
     data class UpdateBrightnessGestureSensitivity(val value: Float) : GesturePreferencesUiEvent

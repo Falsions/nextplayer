@@ -280,7 +280,7 @@ private fun GesturePreferencesScreenContent(
                         R.string.seconds,
                         state.preferences.seekIncrement,
                     ),
-                    isLastItem = true,
+                    isLastItem = false,
                     icon = NextIcons.Replay,
                     value = state.preferences.seekIncrement.toFloat(),
                     valueRange = 1.0f..60.0f,
@@ -306,6 +306,43 @@ private fun GesturePreferencesScreenContent(
                                 imageVector = NextIcons.History,
                                 contentDescription = stringResource(
                                     id = R.string.reset_seek_increment,
+                                ),
+                            )
+                        }
+                    },
+                )
+                PreferenceSlider(
+                    title = stringResource(R.string.top_zone_seek_increment),
+                    description = stringResource(
+                        R.string.seconds,
+                        state.preferences.topZoneSeekIncrement,
+                    ),
+                    isLastItem = true,
+                    icon = NextIcons.Replay,
+                    value = state.preferences.topZoneSeekIncrement.toFloat(),
+                    valueRange = 1.0f..60.0f,
+                    onValueChange = {
+                        onAction(GesturePreferencesUiEvent.UpdateTopZoneSeekIncrement(it.toInt()))
+                    },
+                    onReset = {
+                        onAction(
+                            GesturePreferencesUiEvent.UpdateTopZoneSeekIncrement(
+                                PlayerPreferences.DEFAULT_TOP_ZONE_SEEK_INCREMENT,
+                            ),
+                        )
+                    },
+                    trailingContent = {
+                        FilledIconButton(onClick = {
+                            onAction(
+                                GesturePreferencesUiEvent.UpdateTopZoneSeekIncrement(
+                                    PlayerPreferences.DEFAULT_TOP_ZONE_SEEK_INCREMENT,
+                                ),
+                            )
+                        }) {
+                            Icon(
+                                imageVector = NextIcons.History,
+                                contentDescription = stringResource(
+                                    id = R.string.reset_top_zone_seek_increment,
                                 ),
                             )
                         }
