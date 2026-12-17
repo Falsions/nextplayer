@@ -253,7 +253,7 @@ internal class SettingsBackupCodec(private val subtitleEncodings: Set<String>) {
             "seekSensitivity", "volumeGestureSensitivity", "brightnessGestureSensitivity" ->
                 number != null && number in 0.1..2.0
 
-            "seekIncrement" -> number != null && number in 1.0..60.0
+            "seekIncrement", "topZoneSeekIncrement" -> number != null && number in 1.0..60.0
 
             "controllerAutoHideTimeout" -> number != null && number in 0.0..600.0
 
