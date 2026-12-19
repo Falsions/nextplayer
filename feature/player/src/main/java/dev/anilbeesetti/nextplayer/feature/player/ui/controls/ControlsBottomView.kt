@@ -1,5 +1,7 @@
 package dev.anilbeesetti.nextplayer.feature.player.ui.controls
 
+import dev.anilbeesetti.nextplayer.feature.player.buttons.SkipIntervalsButton
+import dev.anilbeesetti.nextplayer.feature.player.buttons.SkipMarkButton
 import androidx.annotation.OptIn
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.horizontalScroll
@@ -86,6 +88,10 @@ fun ControlsBottomView(
     onSeek: (Long) -> Unit,
     onSeekEnd: () -> Unit,
     skipIntervals: List<SkipInterval> = emptyList(),
+    onSkipIntervalsClick: (() -> Unit)? = null,
+    skipMarkStartMs: Long? = null,
+    onSkipMarkClick: () -> Unit = {},
+    onSkipMarkLongClick: () -> Unit = {},
 ) {
     val systemBarsPadding = WindowInsets.systemBars.union(
         WindowInsets.displayCutout,
@@ -210,6 +216,15 @@ fun ControlsBottomView(
                             onClick = onPlaybackSpeedClick,
                         )
 
+                        if (onSkipIntervalsClick != null) {
+                            SkipIntervalsButton(onClick = onSkipIntervalsClick)
+                            SkipMarkButton(
+                                pendingStartMs = skipMarkStartMs,
+                                onClick = onSkipMarkClick,
+                                onLongClick = onSkipMarkLongClick,
+                            )
+                        }
+
                         if (!isTv) {
                             RotateButton()
                         }
@@ -271,6 +286,15 @@ fun ControlsBottomView(
                         onClick = onPlaybackSpeedClick,
                         useBottomRowStyle = true,
                     )
+                    if (onSkipIntervalsClick != null) {
+                        SkipIntervalsButton(onClick = onSkipIntervalsClick, useBottomRowStyle = true)
+                        SkipMarkButton(
+                            pendingStartMs = skipMarkStartMs,
+                            onClick = onSkipMarkClick,
+                            onLongClick = onSkipMarkLongClick,
+                            useBottomRowStyle = true,
+                        )
+                    }
                     RotateButton(useBottomRowStyle = true)
                 }
             }
