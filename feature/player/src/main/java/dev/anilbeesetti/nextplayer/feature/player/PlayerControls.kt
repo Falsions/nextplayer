@@ -47,6 +47,10 @@ fun PlayerControls(
     chaptersState: ChaptersState,
     isPipSupported: Boolean,
     onShowOverlay: (OverlayView) -> Unit,
+    onSkipIntervalsClick: (() -> Unit)? = null,
+    skipMarkStartMs: Long? = null,
+    onSkipMarkClick: () -> Unit = {},
+    onSkipMarkLongClick: () -> Unit = {},
     onBackClick: () -> Unit,
     onPlayInBackgroundClick: () -> Unit,
     onToggleTimeDisplay: () -> Unit,
@@ -106,6 +110,10 @@ fun PlayerControls(
                         playerPreferences.skipIntervals,
                     ) { playerPreferences.activeSkipIntervals },
                     onPlaybackSpeedClick = { onShowOverlay(OverlayView.PLAYBACK_SPEED) },
+                    onSkipIntervalsClick = onSkipIntervalsClick,
+                    skipMarkStartMs = skipMarkStartMs,
+                    onSkipMarkClick = onSkipMarkClick,
+                    onSkipMarkLongClick = onSkipMarkLongClick,
                     onPlayInBackgroundClick = onPlayInBackgroundClick,
                     onLockControlsClick = {
                         controlsVisibilityState.showControls()

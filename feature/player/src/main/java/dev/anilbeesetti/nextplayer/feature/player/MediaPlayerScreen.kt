@@ -1,5 +1,6 @@
 package dev.anilbeesetti.nextplayer.feature.player
 
+import dev.anilbeesetti.nextplayer.feature.player.state.SkipPromptState
 import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
@@ -112,12 +113,15 @@ internal fun MediaPlayerContent(
         useLongPressGesture = playerPreferences.useLongPressControls,
         longPressSpeed = playerPreferences.longPressControlsSpeed,
     )
+    val skipPromptState = remember { SkipPromptState() }
     SkipIntervalsEffect(
         player = player,
         intervals = remember(
             playerPreferences.skipIntervalsEnabled,
             playerPreferences.skipIntervals,
         ) { playerPreferences.activeSkipIntervals },
+        autoSkip = !playerPreferences.skipIntervalsAsk,
+        promptState = skipPromptState,
     )
     val seekGestureState = rememberSeekGestureState(
         player = player,
@@ -244,6 +248,11 @@ internal fun MediaPlayerContent(
             seekGestureState = seekGestureState,
             videoZoomAndContentScaleState = videoZoomAndContentScaleState,
             dpadUpDown = api?.dpadUpDown,
+            skipPromptTargetMs = skipPromptState.targetMs,
+            onSkipPromptClick = { target ->
+                player.seekTo(target)
+                skipPromptState.targetMs = null
+            },
             dynamicRangeLabelRes = dynamicRangeLabelRes,
             onHdrEnabledChange = if (canToggleHdr) {
                 { enabled -> onAction(PlayerAction.SetHdrEnabled(enabled)) }

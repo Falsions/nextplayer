@@ -1,5 +1,11 @@
 package dev.anilbeesetti.nextplayer.feature.player
 
+import kotlin.time.Duration.Companion.milliseconds
+import dev.anilbeesetti.nextplayer.feature.player.utils.markSkipPosition
+import dev.anilbeesetti.nextplayer.feature.player.utils.SkipMarkResult
+import dev.anilbeesetti.nextplayer.feature.player.ui.SkipPromptButton
+import dev.anilbeesetti.nextplayer.feature.player.extensions.formatted
+import dev.anilbeesetti.nextplayer.core.model.PlayerPreferences
 import android.content.ContentResolver
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -73,9 +79,69 @@ internal fun MediaPlayerControls(
     dpadUpDown: Int? = null,
     isInPictureInPicture: Boolean = false,
     dynamicRangeLabelRes: Int? = null,
+    skipPromptTargetMs: Long? = null,
+    onSkipPromptClick: (Long) -> Unit = {},
     onHdrEnabledChange: ((Boolean) -> Unit)? = null,
 ) {
     val playerPreferences = state.playerPreferences
+
+    // One-tap marking of an interval: the first tap marks the start, the second the end.
+    var skipMarkStartMs by remember { mutableStateOf<Long?>(null) }
+    val skipToastContext = LocalContext.current
+    val onSkipMarkClick: () -> Unit = {
+        when (val result = markSkipPosition(skipMarkStartMs, player.currentPosition)) {
+            is SkipMarkResult.StartMarked -> {
+                skipMarkStartMs = result.startMs
+                Toast.makeText(
+                    skipToastContext,
+                    skipToastContext.getString(
+                        R.string.skip_mark_start_toast,
+                        result.startMs.milliseconds.formatted(),
+                    ),
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
+
+            is SkipMarkResult.Completed -> {
+                if (playerPreferences.skipIntervals.size >= PlayerPreferences.MAX_SKIP_INTERVALS) {
+                    Toast.makeText(
+                        skipToastContext,
+                        skipToastContext.getString(
+                            R.string.skip_intervals_limit,
+                            PlayerPreferences.MAX_SKIP_INTERVALS,
+                        ),
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                } else {
+                    onAction(PlayerAction.SaveSkipInterval(null, result.interval))
+                    // A freshly marked interval is meant to be used, so turn skipping on.
+                    if (!playerPreferences.skipIntervalsEnabled) {
+                        onAction(PlayerAction.SetSkipIntervalsEnabled(true))
+                    }
+                    skipMarkStartMs = null
+                    Toast.makeText(
+                        skipToastContext,
+                        skipToastContext.getString(
+                            R.string.skip_mark_saved_toast,
+                            result.interval.startMs.milliseconds.formatted(),
+                            result.interval.endMs.milliseconds.formatted(),
+                        ),
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }
+        }
+    }
+    val onSkipMarkReset: () -> Unit = {
+        if (skipMarkStartMs != null) {
+            skipMarkStartMs = null
+            Toast.makeText(
+                skipToastContext,
+                skipToastContext.getString(R.string.skip_mark_reset_toast),
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
+    }
     val metadataState = rememberMetadataState(player = player)
     val mediaPresentationState = rememberMediaPresentationState(player = player)
     var overlayView by remember { mutableStateOf<OverlayView?>(value = null) }
@@ -221,6 +287,10 @@ internal fun MediaPlayerControls(
                     title = state.renamedVideoTitles[videoUri] ?: metadataState.title.orEmpty(),
                     dynamicRangeLabelRes = dynamicRangeLabelRes,
                     playerPreferences = playerPreferences,
+                    onSkipIntervalsClick = { showOverlay(OverlayView.SKIP_INTERVALS) },
+                    skipMarkStartMs = skipMarkStartMs,
+                    onSkipMarkClick = onSkipMarkClick,
+                    onSkipMarkLongClick = onSkipMarkReset,
                     videoDecoderMode = state.decoderServiceState.videoMode,
                     inlineActionCount = inlineActionCount,
                     controlsVisibilityState = controlsVisibilityState,
@@ -240,6 +310,11 @@ internal fun MediaPlayerControls(
                     },
                 )
             }
+
+            SkipPromptButton(
+                targetMs = skipPromptTargetMs,
+                onSkip = onSkipPromptClick,
+            )
 
             OverlayShowView(
                 player = player,
@@ -268,6 +343,8 @@ internal fun MediaPlayerControls(
                     enabled = playerPreferences.skipIntervalsEnabled,
                     intervals = playerPreferences.skipIntervals,
                     onEnabledChange = { onAction(PlayerAction.SetSkipIntervalsEnabled(it)) },
+                    ask = playerPreferences.skipIntervalsAsk,
+                    onAskChange = { onAction(PlayerAction.SetSkipIntervalsAsk(it)) },
                     onSave = { index, interval ->
                         onAction(PlayerAction.SaveSkipInterval(index, interval))
                     },
@@ -311,8 +388,7 @@ internal fun MediaPlayerControls(
     BackHandler {
         when {
             overlayView == OverlayView.PLAYBACK_STATS ||
-                overlayView == OverlayView.TOP_ZONE_SEEK_INPUT ||
-                overlayView == OverlayView.SKIP_INTERVALS -> showOverlay(OverlayView.MORE_OPTIONS)
+                overlayView == OverlayView.TOP_ZONE_SEEK_INPUT -> showOverlay(OverlayView.MORE_OPTIONS)
 
             overlayView == OverlayView.SKIP_INTERVAL_EDITOR -> showOverlay(OverlayView.SKIP_INTERVALS)
 

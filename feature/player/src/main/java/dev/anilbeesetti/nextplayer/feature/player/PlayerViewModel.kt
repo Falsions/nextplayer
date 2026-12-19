@@ -98,6 +98,8 @@ class PlayerViewModel(
 
             is PlayerAction.SetSkipIntervalsEnabled -> setSkipIntervalsEnabled(action.enabled)
 
+            is PlayerAction.SetSkipIntervalsAsk -> setSkipIntervalsAsk(action.ask)
+
             is PlayerAction.SaveSkipInterval -> updateSkipIntervals {
                 it.withInterval(action.interval, action.index, PlayerPreferences.MAX_SKIP_INTERVALS)
             }
@@ -138,6 +140,12 @@ class PlayerViewModel(
     private fun updatePlayerBrightness(value: Float) {
         viewModelScope.launch {
             preferencesRepository.updatePlayerPreferences { it.copy(playerBrightness = value) }
+        }
+    }
+
+    private fun setSkipIntervalsAsk(ask: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences { it.copy(skipIntervalsAsk = ask) }
         }
     }
 
@@ -267,6 +275,7 @@ sealed interface PlayerAction {
     data class UpdateSubtitleOffset(val y: Float) : PlayerAction
     data class UpdateTopZoneSeekIncrement(val seconds: Int) : PlayerAction
     data class SetSkipIntervalsEnabled(val enabled: Boolean) : PlayerAction
+    data class SetSkipIntervalsAsk(val ask: Boolean) : PlayerAction
 
     /** Replaces the interval at [index], or adds a new one when [index] is `null`. */
     data class SaveSkipInterval(val index: Int?, val interval: SkipInterval) : PlayerAction
