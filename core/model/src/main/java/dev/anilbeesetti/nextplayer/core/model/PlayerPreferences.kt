@@ -66,6 +66,7 @@ data class PlayerPreferences(
 
     // Skip intervals
     val skipIntervalsEnabled: Boolean = false,
+    val skipIntervalsAsk: Boolean = false,
     val skipIntervals: List<SkipInterval> = emptyList(),
 ) {
 
