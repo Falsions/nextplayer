@@ -63,13 +63,26 @@ data class PlayerPreferences(
     val applyEmbeddedStyles: Boolean = true,
     // Vertical distance from the default subtitle spot, as a fraction of the player height.
     val subtitleOffsetY: Float = 0f,
+
+    // Skip intervals
+    val skipIntervalsEnabled: Boolean = false,
+    val skipIntervals: List<SkipInterval> = emptyList(),
 ) {
+
+    /** The intervals that are skipped during playback: none unless skipping is switched on. */
+    val activeSkipIntervals: List<SkipInterval>
+        get() = if (skipIntervalsEnabled) {
+            skipIntervals.filter { it.enabled && it.isValid }
+        } else {
+            emptyList()
+        }
 
     companion object {
         const val DEFAULT_SEEK_INCREMENT = 10
         const val DEFAULT_TOP_ZONE_SEEK_INCREMENT = 30
         const val MIN_TOP_ZONE_SEEK_INCREMENT = 1
         const val MAX_TOP_ZONE_SEEK_INCREMENT = 300
+        const val MAX_SKIP_INTERVALS = 50
         const val DEFAULT_SEEK_SENSITIVITY = 0.50f
         const val DEFAULT_VOLUME_GESTURE_SENSITIVITY = 0.50f
         const val DEFAULT_BRIGHTNESS_GESTURE_SENSITIVITY = 0.50f
