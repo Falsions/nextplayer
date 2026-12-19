@@ -87,6 +87,7 @@ import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material.icons.rounded.SwipeVertical
+import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Title
@@ -163,6 +164,7 @@ object NextIcons {
     val SwipeHorizontal = Icons.Rounded.Swipe
     val SwipeVertical = Icons.Rounded.SwipeVertical
     val Tap = Icons.Rounded.TouchApp
+    val Flag = Icons.Rounded.Flag
     val SkipNext = Icons.Rounded.SkipNext
     val Timer = Icons.Rounded.Timer
     val Title = Icons.Rounded.Title
