@@ -127,3 +127,28 @@ internal fun formatSkipTimeDigits(digits: String): String {
     val seconds = padded.substring(4, 6)
     return if (hours > 0) "$hours:$minutes:$seconds" else "$minutes:$seconds"
 }
+
+// ---------------------------------------------------------------------------------------------
+// One-tap marking: first tap marks the start, the second tap the end
+// ---------------------------------------------------------------------------------------------
+
+private const val MIN_MARKED_INTERVAL_MS = 1_000L
+
+internal sealed interface SkipMarkResult {
+    /** The start is (still) marked at [startMs]; the next tap will mark the end. */
+    data class StartMarked(val startMs: Long) : SkipMarkResult
+
+    /** Both ends are marked and the finished [interval] can be saved. */
+    data class Completed(val interval: SkipInterval) : SkipMarkResult
+}
+
+/**
+ * Handles a tap on the mark button at [positionMs]. A tap before the marked start (the user went
+ * back) begins a new mark there, and a tap less than a second after the start is ignored, so an
+ * accidental double tap can never save an empty interval.
+ */
+internal fun markSkipPosition(pendingStartMs: Long?, positionMs: Long): SkipMarkResult = when {
+    pendingStartMs == null || positionMs < pendingStartMs -> SkipMarkResult.StartMarked(positionMs)
+    positionMs - pendingStartMs < MIN_MARKED_INTERVAL_MS -> SkipMarkResult.StartMarked(pendingStartMs)
+    else -> SkipMarkResult.Completed(SkipInterval(startMs = pendingStartMs, endMs = positionMs))
+}
