@@ -121,7 +121,6 @@ internal fun BoxScope.OverlayShowView(
         onHdrEnabledChange = onHdrEnabledChange,
         topZoneSeekIncrement = topZoneSeekIncrement,
         onTopZoneSeekIncrementChange = onTopZoneSeekIncrementChange,
-        showSkipIntervals = skipIntervals != null,
     )
 
     if (skipIntervals != null) {
@@ -130,6 +129,8 @@ internal fun BoxScope.OverlayShowView(
             enabled = skipIntervals.enabled,
             intervals = skipIntervals.intervals,
             onEnabledChange = skipIntervals.onEnabledChange,
+            ask = skipIntervals.ask,
+            onAskChange = skipIntervals.onAskChange,
             onAddClick = {
                 editedSkipIntervalIndex = null
                 onShowOverlay(OverlayView.SKIP_INTERVAL_EDITOR)
@@ -140,7 +141,7 @@ internal fun BoxScope.OverlayShowView(
             },
             onIntervalEnabledChange = skipIntervals.onToggle,
             onDeleteClick = skipIntervals.onDelete,
-            onBack = { onShowOverlay(OverlayView.MORE_OPTIONS) },
+            onBack = onDismiss,
         )
 
         SkipIntervalEditorView(

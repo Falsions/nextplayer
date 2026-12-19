@@ -44,6 +44,8 @@ internal class SkipIntervalsControls(
     val enabled: Boolean,
     val intervals: List<SkipInterval>,
     val onEnabledChange: (Boolean) -> Unit,
+    val ask: Boolean,
+    val onAskChange: (Boolean) -> Unit,
     /** Saves [SkipInterval] in place of the item at the given index, or adds it when the index is `null`. */
     val onSave: (index: Int?, interval: SkipInterval) -> Unit,
     val onToggle: (index: Int, enabled: Boolean) -> Unit,
@@ -60,6 +62,8 @@ internal fun BoxScope.SkipIntervalsView(
     enabled: Boolean,
     intervals: List<SkipInterval>,
     onEnabledChange: (Boolean) -> Unit,
+    ask: Boolean,
+    onAskChange: (Boolean) -> Unit,
     onAddClick: () -> Unit,
     onEditClick: (Int) -> Unit,
     onIntervalEnabledChange: (Int, Boolean) -> Unit,
@@ -98,6 +102,37 @@ internal fun BoxScope.SkipIntervalsView(
                     Text(text = stringResource(R.string.skip_intervals_enable))
                     Switch(
                         checked = enabled,
+                        onCheckedChange = null,
+                    )
+                }
+            }
+            item(key = "ask") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .tvFocusRing(shape = RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(4.dp))
+                        .toggleable(
+                            value = ask,
+                            role = Role.Switch,
+                            onValueChange = onAskChange,
+                        )
+                        .heightIn(min = 48.dp)
+                        .padding(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = stringResource(R.string.skip_intervals_ask))
+                        Text(
+                            text = stringResource(R.string.skip_intervals_ask_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Switch(
+                        checked = ask,
                         onCheckedChange = null,
                     )
                 }
