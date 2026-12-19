@@ -164,6 +164,13 @@
     <string name="skip_interval_duration">Длительность: %1$s</string>
     <string name="skip_interval_error_range">Минуты и секунды должны быть меньше 60</string>
     <string name="skip_interval_error_order">Конец должен быть позже начала</string>
+    <string name="skip_intervals_ask">Пропустить?</string>
+    <string name="skip_intervals_ask_hint">Показывать кнопку «Пропустить» вместо автоматического пропуска</string>
+    <string name="skip_prompt_button">Пропустить</string>
+    <string name="skip_mark_button">Отметить начало или конец интервала</string>
+    <string name="skip_mark_start_toast">Начало отмечено: %1$s</string>
+    <string name="skip_mark_saved_toast">Интервал добавлен: %1$s – %2$s</string>
+    <string name="skip_mark_reset_toast">Отметка сброшена</string>
     <string name="seek_amount_input_title">Точное время перемотки</string>
     <string name="seek_amount_range_hint">От %1$d до %2$d секунд</string>
     <string name="enter_exact_seconds">Ввести точное значение</string>
