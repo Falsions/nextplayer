@@ -5,6 +5,10 @@ import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.media3.common.Player
 import androidx.media3.extractor.metadata.Chapter
@@ -40,7 +44,11 @@ internal fun BoxScope.OverlayShowView(
     onHdrEnabledChange: ((Boolean) -> Unit)? = null,
     topZoneSeekIncrement: Int? = null,
     onTopZoneSeekIncrementChange: ((Int) -> Unit)? = null,
+    skipIntervals: SkipIntervalsControls? = null,
 ) {
+    // Which interval the editor works on: an index into the list, or `null` for a new one.
+    var editedSkipIntervalIndex by remember { mutableStateOf<Int?>(null) }
+
     Box(
         modifier = Modifier
             .matchParentSize()
@@ -113,7 +121,39 @@ internal fun BoxScope.OverlayShowView(
         onHdrEnabledChange = onHdrEnabledChange,
         topZoneSeekIncrement = topZoneSeekIncrement,
         onTopZoneSeekIncrementChange = onTopZoneSeekIncrementChange,
+        showSkipIntervals = skipIntervals != null,
     )
+
+    if (skipIntervals != null) {
+        SkipIntervalsView(
+            show = overlayView == OverlayView.SKIP_INTERVALS,
+            enabled = skipIntervals.enabled,
+            intervals = skipIntervals.intervals,
+            onEnabledChange = skipIntervals.onEnabledChange,
+            onAddClick = {
+                editedSkipIntervalIndex = null
+                onShowOverlay(OverlayView.SKIP_INTERVAL_EDITOR)
+            },
+            onEditClick = { index ->
+                editedSkipIntervalIndex = index
+                onShowOverlay(OverlayView.SKIP_INTERVAL_EDITOR)
+            },
+            onIntervalEnabledChange = skipIntervals.onToggle,
+            onDeleteClick = skipIntervals.onDelete,
+            onBack = { onShowOverlay(OverlayView.MORE_OPTIONS) },
+        )
+
+        SkipIntervalEditorView(
+            show = overlayView == OverlayView.SKIP_INTERVAL_EDITOR,
+            editing = editedSkipIntervalIndex?.let { skipIntervals.intervals.getOrNull(it) },
+            currentPositionMs = { player.currentPosition },
+            onSave = { interval ->
+                skipIntervals.onSave(editedSkipIntervalIndex, interval)
+                onShowOverlay(OverlayView.SKIP_INTERVALS)
+            },
+            onBack = { onShowOverlay(OverlayView.SKIP_INTERVALS) },
+        )
+    }
 
     if (topZoneSeekIncrement != null && onTopZoneSeekIncrementChange != null) {
         SeekAmountInputView(
@@ -149,4 +189,6 @@ enum class OverlayView {
     MORE_OPTIONS,
     PLAYBACK_STATS,
     TOP_ZONE_SEEK_INPUT,
+    SKIP_INTERVALS,
+    SKIP_INTERVAL_EDITOR,
 }

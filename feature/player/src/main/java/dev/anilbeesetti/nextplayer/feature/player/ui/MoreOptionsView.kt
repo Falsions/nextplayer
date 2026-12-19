@@ -80,6 +80,7 @@ fun BoxScope.MoreOptionsView(
     onHdrEnabledChange: ((Boolean) -> Unit)? = null,
     topZoneSeekIncrement: Int? = null,
     onTopZoneSeekIncrementChange: ((Int) -> Unit)? = null,
+    showSkipIntervals: Boolean = false,
 ) {
     val buttonsFocusRequester = remember { FocusRequester() }
     val infoFocusRequester = remember { FocusRequester() }
@@ -147,6 +148,7 @@ fun BoxScope.MoreOptionsView(
                         onHdrEnabledChange = onHdrEnabledChange,
                         topZoneSeekIncrement = topZoneSeekIncrement,
                         onTopZoneSeekIncrementChange = onTopZoneSeekIncrementChange,
+                        showSkipIntervals = showSkipIntervals,
                     )
                 }
             }
@@ -167,6 +169,7 @@ private fun MoreOptionsButtons(
     onHdrEnabledChange: ((Boolean) -> Unit)?,
     topZoneSeekIncrement: Int?,
     onTopZoneSeekIncrementChange: ((Int) -> Unit)?,
+    showSkipIntervals: Boolean,
 ) {
     val trackOptions = PlayerTopAction.entries.drop(inlineActionCount)
     val minColumnWidth = 72.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -205,6 +208,15 @@ private fun MoreOptionsButtons(
                     painter = painterResource(option.iconRes),
                     onClick = { onOptionClick(option.overlay) },
                 )
+            }
+            if (showSkipIntervals) {
+                item(key = R.string.skip_intervals_title) {
+                    MoreOptionButton(
+                        label = stringResource(R.string.skip_intervals_title),
+                        painter = rememberVectorPainter(NextIcons.SkipNext),
+                        onClick = { onOptionClick(OverlayView.SKIP_INTERVALS) },
+                    )
+                }
             }
             item(key = R.string.share) {
                 MoreOptionButton(
