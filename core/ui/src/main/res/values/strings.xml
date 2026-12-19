@@ -189,6 +189,13 @@
     <string name="skip_interval_duration">Duration: %1$s</string>
     <string name="skip_interval_error_range">Minutes and seconds must be less than 60</string>
     <string name="skip_interval_error_order">The end must be later than the start</string>
+    <string name="skip_intervals_ask">Skip?</string>
+    <string name="skip_intervals_ask_hint">Show a Skip button instead of skipping automatically</string>
+    <string name="skip_prompt_button">Skip</string>
+    <string name="skip_mark_button">Mark start or end of an interval</string>
+    <string name="skip_mark_start_toast">Start marked: %1$s</string>
+    <string name="skip_mark_saved_toast">Interval added: %1$s – %2$s</string>
+    <string name="skip_mark_reset_toast">Mark cleared</string>
     <string name="seek_amount_input_title">Exact seek time</string>
     <string name="seek_amount_range_hint">From %1$d to %2$d seconds</string>
     <string name="enter_exact_seconds">Enter exact value</string>
