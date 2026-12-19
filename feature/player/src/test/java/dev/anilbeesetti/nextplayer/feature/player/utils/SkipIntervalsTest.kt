@@ -72,4 +72,15 @@ class SkipIntervalsTest {
         assertEquals("01:30", formatSkipTimeDigits("130"))
         assertEquals("1:02:03", formatSkipTimeDigits("10203"))
     }
+
+    @Test
+    fun markingStartsThenCompletesAndIgnoresMistakes() {
+        assertEquals(SkipMarkResult.StartMarked(5_000), markSkipPosition(null, 5_000))
+        assertEquals(SkipMarkResult.StartMarked(2_000), markSkipPosition(5_000, 2_000))
+        assertEquals(SkipMarkResult.StartMarked(5_000), markSkipPosition(5_000, 5_500))
+        assertEquals(
+            SkipMarkResult.Completed(SkipInterval(5_000, 95_000)),
+            markSkipPosition(5_000, 95_000),
+        )
+    }
 }
