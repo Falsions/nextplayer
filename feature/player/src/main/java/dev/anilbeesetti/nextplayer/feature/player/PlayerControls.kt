@@ -100,6 +100,7 @@ fun PlayerControls(
                     onToggleTimeDisplay = onToggleTimeDisplay,
                     onSeek = seekGestureState::onSeek,
                     onSeekEnd = seekGestureState::onSeekEnd,
+                    skipIntervals = playerPreferences.activeSkipIntervals,
                     onPlaybackSpeedClick = { onShowOverlay(OverlayView.PLAYBACK_SPEED) },
                     onPlayInBackgroundClick = onPlayInBackgroundClick,
                     onLockControlsClick = {

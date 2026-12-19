@@ -29,6 +29,7 @@ import dev.anilbeesetti.nextplayer.core.ui.theme.NextPlayerTheme
 import dev.anilbeesetti.nextplayer.feature.player.model.playbackDynamicRangeLabel
 import dev.anilbeesetti.nextplayer.feature.player.state.ControlsVisibilityState
 import dev.anilbeesetti.nextplayer.feature.player.state.PlayerOrientationEffect
+import dev.anilbeesetti.nextplayer.feature.player.state.SkipIntervalsEffect
 import dev.anilbeesetti.nextplayer.feature.player.state.rememberBrightnessState
 import dev.anilbeesetti.nextplayer.feature.player.state.rememberControlsVisibilityState
 import dev.anilbeesetti.nextplayer.feature.player.state.rememberCuesState
@@ -110,6 +111,10 @@ internal fun MediaPlayerContent(
         topZoneSeekIncrementMillis = playerPreferences.topZoneSeekIncrement.seconds.inWholeMilliseconds,
         useLongPressGesture = playerPreferences.useLongPressControls,
         longPressSpeed = playerPreferences.longPressControlsSpeed,
+    )
+    SkipIntervalsEffect(
+        player = player,
+        intervals = playerPreferences.activeSkipIntervals,
     )
     val seekGestureState = rememberSeekGestureState(
         player = player,

@@ -46,6 +46,7 @@ import dev.anilbeesetti.nextplayer.feature.player.state.rememberVisiblePlaybackP
 import dev.anilbeesetti.nextplayer.feature.player.ui.DpadSeekIndicator
 import dev.anilbeesetti.nextplayer.feature.player.ui.OverlayShowView
 import dev.anilbeesetti.nextplayer.feature.player.ui.OverlayView
+import dev.anilbeesetti.nextplayer.feature.player.ui.SkipIntervalsControls
 import dev.anilbeesetti.nextplayer.feature.player.ui.PlayerGestureIndicators
 import dev.anilbeesetti.nextplayer.feature.player.ui.controls.inlineTopActionCount
 import dev.anilbeesetti.nextplayer.feature.player.utils.createVideoShareIntent
@@ -259,6 +260,18 @@ internal fun MediaPlayerControls(
                 onHdrEnabledChange = onHdrEnabledChange,
                 topZoneSeekIncrement = playerPreferences.topZoneSeekIncrement,
                 onTopZoneSeekIncrementChange = { onAction(PlayerAction.UpdateTopZoneSeekIncrement(it)) },
+                skipIntervals = SkipIntervalsControls(
+                    enabled = playerPreferences.skipIntervalsEnabled,
+                    intervals = playerPreferences.skipIntervals,
+                    onEnabledChange = { onAction(PlayerAction.SetSkipIntervalsEnabled(it)) },
+                    onSave = { index, interval ->
+                        onAction(PlayerAction.SaveSkipInterval(index, interval))
+                    },
+                    onToggle = { index, enabled ->
+                        onAction(PlayerAction.SetSkipIntervalEnabled(index, enabled))
+                    },
+                    onDelete = { index -> onAction(PlayerAction.DeleteSkipInterval(index)) },
+                ),
                 videoContentScale = videoZoomAndContentScaleState.videoContentScale,
                 renamedVideoTitles = state.renamedVideoTitles,
                 inlineActionCount = inlineActionCount,
@@ -293,7 +306,10 @@ internal fun MediaPlayerControls(
     BackHandler {
         when {
             overlayView == OverlayView.PLAYBACK_STATS ||
-                overlayView == OverlayView.TOP_ZONE_SEEK_INPUT -> showOverlay(OverlayView.MORE_OPTIONS)
+                overlayView == OverlayView.TOP_ZONE_SEEK_INPUT ||
+                overlayView == OverlayView.SKIP_INTERVALS -> showOverlay(OverlayView.MORE_OPTIONS)
+
+            overlayView == OverlayView.SKIP_INTERVAL_EDITOR -> showOverlay(OverlayView.SKIP_INTERVALS)
 
             overlayView != null -> dismissOverlay()
 

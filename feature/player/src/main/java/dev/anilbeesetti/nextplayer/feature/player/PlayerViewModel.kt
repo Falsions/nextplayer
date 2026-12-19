@@ -8,6 +8,7 @@ import dev.anilbeesetti.nextplayer.core.data.repository.PreferencesRepository
 import dev.anilbeesetti.nextplayer.core.domain.GetSortedPlaylistUseCase
 import dev.anilbeesetti.nextplayer.core.model.LoopMode
 import dev.anilbeesetti.nextplayer.core.model.PlayerPreferences
+import dev.anilbeesetti.nextplayer.core.model.SkipInterval
 import dev.anilbeesetti.nextplayer.core.model.Video
 import dev.anilbeesetti.nextplayer.core.model.VideoContentScale
 import dev.anilbeesetti.nextplayer.core.ui.base.MviViewModel
@@ -15,6 +16,9 @@ import dev.anilbeesetti.nextplayer.feature.player.model.DecoderMode
 import dev.anilbeesetti.nextplayer.feature.player.model.DecoderServiceState
 import dev.anilbeesetti.nextplayer.feature.player.state.SubtitleOptionsEvent
 import dev.anilbeesetti.nextplayer.feature.player.state.VideoZoomEvent
+import dev.anilbeesetti.nextplayer.feature.player.utils.withEnabled
+import dev.anilbeesetti.nextplayer.feature.player.utils.withInterval
+import dev.anilbeesetti.nextplayer.feature.player.utils.withoutIndex
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -92,6 +96,18 @@ class PlayerViewModel(
 
             is PlayerAction.UpdateTopZoneSeekIncrement -> updateTopZoneSeekIncrement(action.seconds)
 
+            is PlayerAction.SetSkipIntervalsEnabled -> setSkipIntervalsEnabled(action.enabled)
+
+            is PlayerAction.SaveSkipInterval -> updateSkipIntervals {
+                it.withInterval(action.interval, action.index, PlayerPreferences.MAX_SKIP_INTERVALS)
+            }
+
+            is PlayerAction.SetSkipIntervalEnabled -> updateSkipIntervals {
+                it.withEnabled(action.index, action.enabled)
+            }
+
+            is PlayerAction.DeleteSkipInterval -> updateSkipIntervals { it.withoutIndex(action.index) }
+
             is PlayerAction.SetLoopMode -> setLoopMode(action.loopMode)
 
             is PlayerAction.ToggleTimeDisplay -> toggleTimeDisplay()
@@ -122,6 +138,21 @@ class PlayerViewModel(
     private fun updatePlayerBrightness(value: Float) {
         viewModelScope.launch {
             preferencesRepository.updatePlayerPreferences { it.copy(playerBrightness = value) }
+        }
+    }
+
+    private fun setSkipIntervalsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences { it.copy(skipIntervalsEnabled = enabled) }
+        }
+    }
+
+    /** Applies [transform] to the stored list, so quick successive edits never overwrite each other. */
+    private fun updateSkipIntervals(transform: (List<SkipInterval>) -> List<SkipInterval>) {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences {
+                it.copy(skipIntervals = transform(it.skipIntervals))
+            }
         }
     }
 
@@ -235,6 +266,12 @@ sealed interface PlayerAction {
     data class UpdatePlayerBrightness(val value: Float) : PlayerAction
     data class UpdateSubtitleOffset(val y: Float) : PlayerAction
     data class UpdateTopZoneSeekIncrement(val seconds: Int) : PlayerAction
+    data class SetSkipIntervalsEnabled(val enabled: Boolean) : PlayerAction
+
+    /** Replaces the interval at [index], or adds a new one when [index] is `null`. */
+    data class SaveSkipInterval(val index: Int?, val interval: SkipInterval) : PlayerAction
+    data class SetSkipIntervalEnabled(val index: Int, val enabled: Boolean) : PlayerAction
+    data class DeleteSkipInterval(val index: Int) : PlayerAction
     data class SetLoopMode(val loopMode: LoopMode) : PlayerAction
     data object ToggleTimeDisplay : PlayerAction
     data class OnVideoZoomEvent(val event: VideoZoomEvent) : PlayerAction
