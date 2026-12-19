@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.extractor.metadata.Chapter
+import dev.anilbeesetti.nextplayer.core.model.SkipInterval
 import dev.anilbeesetti.nextplayer.feature.player.LocalUseMaterialYouControls
 import dev.anilbeesetti.nextplayer.feature.player.state.currentChapterIndex
 
@@ -60,6 +62,7 @@ internal fun PlayerSeekbar(
     chapters: List<Chapter>,
     onSeek: (Float) -> Unit,
     onSeekFinished: () -> Unit,
+    skipIntervals: List<SkipInterval> = emptyList(),
 ) {
     val hapticFeedback = LocalHapticFeedback.current
     val currentOnSeekFinished by rememberUpdatedState(newValue = onSeekFinished)
@@ -101,6 +104,7 @@ internal fun PlayerSeekbar(
                 modifier = focusModifier,
                 isFocused = isFocused,
                 chapters = chapters,
+                skipIntervals = skipIntervals,
                 value = position,
                 valueRange = 0f..(duration.takeIf { it > 0 } ?: 0f),
                 onValueChange = onValueChange,
@@ -111,6 +115,7 @@ internal fun PlayerSeekbar(
                 modifier = focusModifier,
                 isFocused = isFocused,
                 chapters = chapters,
+                skipIntervals = skipIntervals,
                 value = position,
                 valueRange = 0f..(duration.takeIf { it > 0 } ?: 0f),
                 onValueChange = onValueChange,
@@ -131,6 +136,7 @@ private fun MaterialYouSlider(
     onValueChangeFinished: () -> Unit,
     isFocused: Boolean = false,
     chapters: List<Chapter> = emptyList(),
+    skipIntervals: List<SkipInterval> = emptyList(),
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val interactionSource = remember { MutableInteractionSource() }
@@ -160,6 +166,10 @@ private fun MaterialYouSlider(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(height = trackHeight)
+                    .skipIntervalMarks(
+                        intervals = skipIntervals,
+                        duration = valueRange.endInclusive,
+                    )
                     .chapterGaps(
                         chapters = chapters,
                         valueRange.endInclusive,
@@ -310,6 +320,7 @@ private fun SimpleSlider(
     onValueChangeFinished: () -> Unit,
     isFocused: Boolean = false,
     chapters: List<Chapter> = emptyList(),
+    skipIntervals: List<SkipInterval> = emptyList(),
 ) {
     val thumbSize by animateDpAsState(
         targetValue = if (isFocused) 22.dp else 16.dp,
@@ -348,6 +359,10 @@ private fun SimpleSlider(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(4.dp)
+                    .skipIntervalMarks(
+                        intervals = skipIntervals,
+                        duration = valueRange.endInclusive,
+                    )
                     .chapterGaps(
                         chapters = chapters,
                         valueRange.endInclusive,
@@ -393,5 +408,36 @@ private fun Modifier.chapterGaps(chapters: List<Chapter>, duration: Float): Modi
                 path = gaps,
                 ClipOp.Difference,
             ) { this@onDrawWithContent.drawContent() }
+        }
+    }
+
+/** Amber is used for skipped intervals so they stand out on both the light and the colored track. */
+private val SkipIntervalColor = Color(0xFFFFB300)
+
+/**
+ * Marks the intervals that are skipped automatically on the track, drawn over everything else
+ * the track shows. Nothing is drawn while the duration is not known yet.
+ */
+private fun Modifier.skipIntervalMarks(intervals: List<SkipInterval>, duration: Float): Modifier =
+    if (intervals.isEmpty() || duration <= 0f) {
+        this
+    } else {
+        drawWithContent {
+            drawContent()
+            val minWidth = 3.dp.toPx()
+            intervals.forEach { interval ->
+                val left = size.width * (interval.startMs / duration).coerceIn(0f, 1f)
+                val right = size.width * (interval.endMs / duration).coerceIn(0f, 1f)
+                if (right > left) {
+                    drawRect(
+                        color = SkipIntervalColor,
+                        topLeft = Offset(x = left, y = 0f),
+                        size = Size(
+                            width = maxOf(right - left, minWidth).coerceAtMost(size.width - left),
+                            height = size.height,
+                        ),
+                    )
+                }
+            }
         }
     }
