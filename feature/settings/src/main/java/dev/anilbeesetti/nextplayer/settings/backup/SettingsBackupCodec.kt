@@ -239,6 +239,13 @@ internal class SettingsBackupCodec(private val subtitleEncodings: Set<String>) {
                         )
                     }
 
+            StructureKind.CLASS ->
+                value is JsonObject &&
+                    value.all { (name, element) ->
+                        val index = descriptor.getElementIndex(name)
+                        index < 0 || isValidValue(element, descriptor.getElementDescriptor(index))
+                    }
+
             else -> false
         }
     }
@@ -259,6 +266,16 @@ internal class SettingsBackupCodec(private val subtitleEncodings: Set<String>) {
                 number != null &&
                     number in PlayerPreferences.MIN_TOP_ZONE_SEEK_INCREMENT.toDouble()..
                     PlayerPreferences.MAX_TOP_ZONE_SEEK_INCREMENT.toDouble()
+
+            "skipIntervals" -> (value as? JsonArray)?.let { intervals ->
+                intervals.size <= PlayerPreferences.MAX_SKIP_INTERVALS &&
+                    intervals.all { element ->
+                        val item = element as? JsonObject
+                        val start = (item?.get("startMs") as? JsonPrimitive)?.longOrNull
+                        val end = (item?.get("endMs") as? JsonPrimitive)?.longOrNull
+                        start != null && end != null && start >= 0 && end > start
+                    }
+            } == true
 
             "controllerAutoHideTimeout" -> number != null && number in 0.0..600.0
 
