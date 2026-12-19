@@ -260,7 +260,11 @@ internal fun MediaPlayerControls(
                 onHdrEnabledChange = onHdrEnabledChange,
                 topZoneSeekIncrement = playerPreferences.topZoneSeekIncrement,
                 onTopZoneSeekIncrementChange = { onAction(PlayerAction.UpdateTopZoneSeekIncrement(it)) },
-                skipIntervals = SkipIntervalsControls(
+                skipIntervals = remember(
+                    playerPreferences.skipIntervalsEnabled,
+                    playerPreferences.skipIntervals,
+                ) {
+                    SkipIntervalsControls(
                     enabled = playerPreferences.skipIntervalsEnabled,
                     intervals = playerPreferences.skipIntervals,
                     onEnabledChange = { onAction(PlayerAction.SetSkipIntervalsEnabled(it)) },
@@ -271,7 +275,8 @@ internal fun MediaPlayerControls(
                         onAction(PlayerAction.SetSkipIntervalEnabled(index, enabled))
                     },
                     onDelete = { index -> onAction(PlayerAction.DeleteSkipInterval(index)) },
-                ),
+                    )
+                },
                 videoContentScale = videoZoomAndContentScaleState.videoContentScale,
                 renamedVideoTitles = state.renamedVideoTitles,
                 inlineActionCount = inlineActionCount,

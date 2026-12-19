@@ -114,7 +114,10 @@ internal fun MediaPlayerContent(
     )
     SkipIntervalsEffect(
         player = player,
-        intervals = playerPreferences.activeSkipIntervals,
+        intervals = remember(
+            playerPreferences.skipIntervalsEnabled,
+            playerPreferences.skipIntervals,
+        ) { playerPreferences.activeSkipIntervals },
     )
     val seekGestureState = rememberSeekGestureState(
         player = player,

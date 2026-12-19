@@ -1,5 +1,6 @@
 package dev.anilbeesetti.nextplayer.feature.player
 
+import androidx.compose.runtime.remember
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -100,7 +101,10 @@ fun PlayerControls(
                     onToggleTimeDisplay = onToggleTimeDisplay,
                     onSeek = seekGestureState::onSeek,
                     onSeekEnd = seekGestureState::onSeekEnd,
-                    skipIntervals = playerPreferences.activeSkipIntervals,
+                    skipIntervals = remember(
+                        playerPreferences.skipIntervalsEnabled,
+                        playerPreferences.skipIntervals,
+                    ) { playerPreferences.activeSkipIntervals },
                     onPlaybackSpeedClick = { onShowOverlay(OverlayView.PLAYBACK_SPEED) },
                     onPlayInBackgroundClick = onPlayInBackgroundClick,
                     onLockControlsClick = {
