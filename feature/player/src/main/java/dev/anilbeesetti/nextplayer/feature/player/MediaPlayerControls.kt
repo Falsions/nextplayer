@@ -337,6 +337,7 @@ internal fun MediaPlayerControls(
                 onTopZoneSeekIncrementChange = { onAction(PlayerAction.UpdateTopZoneSeekIncrement(it)) },
                 skipIntervals = remember(
                     playerPreferences.skipIntervalsEnabled,
+                    playerPreferences.skipIntervalsAsk,
                     playerPreferences.skipIntervals,
                 ) {
                     SkipIntervalsControls(
