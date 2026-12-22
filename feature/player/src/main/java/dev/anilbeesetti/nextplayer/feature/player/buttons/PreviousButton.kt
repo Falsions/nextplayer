@@ -24,7 +24,8 @@ internal fun PreviousButton(modifier: Modifier = Modifier, player: Player?) {
         modifier = modifier.size(48.dp),
         enabled = state.isEnabled,
         onClick = {
-            state.onClick()
+            // On the first video there is nowhere to go back to, so don't restart it.
+            if (player?.hasPreviousMediaItem() == true) state.onClick()
             controlsVisibilityState?.showControls()
         },
     ) {
