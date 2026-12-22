@@ -1133,6 +1133,8 @@ class PlayerService : MediaSessionService() {
                 playerPreferences.requireAudioFocus,
             )
             .setHandleAudioBecomingNoisy(playerPreferences.pauseOnHeadsetDisconnect)
+            // "Previous" always goes to the previous video instead of restarting the current one.
+            .setMaxSeekToPreviousPositionMs(Long.MAX_VALUE)
             .build()
             .also {
                 it.setPlaybackSpeed(playerPreferences.defaultPlaybackSpeed)
