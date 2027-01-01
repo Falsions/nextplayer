@@ -45,6 +45,10 @@ data class PlayerPreferences(
     val useMaterialYouControls: Boolean = false,
     val showRemainingTime: Boolean = false,
 
+    // Decoders
+    val defaultVideoDecoder: DefaultDecoder = DefaultDecoder.AUTO,
+    val defaultAudioDecoder: DefaultDecoder = DefaultDecoder.AUTO,
+
     // Audio Preferences
     val preferredAudioLanguage: String = "",
     val pauseOnHeadsetDisconnect: Boolean = true,

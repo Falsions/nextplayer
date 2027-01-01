@@ -6,6 +6,8 @@ import coil3.ImageLoader
 import dev.anilbeesetti.nextplayer.core.common.Logger
 import dev.anilbeesetti.nextplayer.core.data.repository.PreferencesRepository
 import dev.anilbeesetti.nextplayer.core.media.extensions.clearAllCache
+import dev.anilbeesetti.nextplayer.core.model.DefaultDecoder
+import dev.anilbeesetti.nextplayer.core.model.PlayerPreferences
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.base.MviViewModel
 import dev.anilbeesetti.nextplayer.settings.backup.SettingsBackupService
@@ -32,6 +34,19 @@ class GeneralPreferencesViewModel(
     override val state: StateFlow<GeneralPreferencesUiState> = stateInternal.asStateFlow()
     private var pendingImport: String? = null
 
+    init {
+        viewModelScope.launch {
+            preferencesRepository.playerPreferences.collect { preferences ->
+                stateInternal.update {
+                    it.copy(
+                        defaultVideoDecoder = preferences.defaultVideoDecoder,
+                        defaultAudioDecoder = preferences.defaultAudioDecoder,
+                    )
+                }
+            }
+        }
+    }
+
     override fun onAction(action: GeneralPreferencesUiEvent) {
         when (action) {
             is GeneralPreferencesUiEvent.NavigateUp -> output.navigateUp()
@@ -50,12 +65,22 @@ class GeneralPreferencesViewModel(
             is GeneralPreferencesUiEvent.PrepareImport -> prepareImport(action.uri)
 
             is GeneralPreferencesUiEvent.ImportSettings -> importSettings()
+
+            is GeneralPreferencesUiEvent.UpdateDefaultVideoDecoder ->
+                updateDecoder { it.copy(defaultVideoDecoder = action.value) }
+
+            is GeneralPreferencesUiEvent.UpdateDefaultAudioDecoder ->
+                updateDecoder { it.copy(defaultAudioDecoder = action.value) }
         }
     }
 
     private fun showDialog(value: GeneralPreferencesDialog?) {
         if (value != GeneralPreferencesDialog.ImportSettingsDialog) pendingImport = null
         stateInternal.update { it.copy(showDialog = value) }
+    }
+
+    private fun updateDecoder(transform: (PlayerPreferences) -> PlayerPreferences) {
+        viewModelScope.launch { preferencesRepository.updatePlayerPreferences { transform(it) } }
     }
 
     private fun clearThumbnailCache() {
@@ -117,6 +142,8 @@ class GeneralPreferencesViewModel(
 data class GeneralPreferencesUiState(
     val showDialog: GeneralPreferencesDialog? = null,
     val isBusy: Boolean = false,
+    val defaultVideoDecoder: DefaultDecoder = DefaultDecoder.AUTO,
+    val defaultAudioDecoder: DefaultDecoder = DefaultDecoder.AUTO,
 )
 
 sealed interface GeneralPreferencesDialog {
@@ -124,6 +151,8 @@ sealed interface GeneralPreferencesDialog {
     data object ResetSettingsDialog : GeneralPreferencesDialog
     data object ExportSettingsDialog : GeneralPreferencesDialog
     data object ImportSettingsDialog : GeneralPreferencesDialog
+    data object VideoDecoderDialog : GeneralPreferencesDialog
+    data object AudioDecoderDialog : GeneralPreferencesDialog
 }
 
 sealed interface GeneralPreferencesUiEvent {
@@ -136,4 +165,6 @@ sealed interface GeneralPreferencesUiEvent {
         GeneralPreferencesUiEvent
     data class PrepareImport(val uri: Uri) : GeneralPreferencesUiEvent
     data object ImportSettings : GeneralPreferencesUiEvent
+    data class UpdateDefaultVideoDecoder(val value: DefaultDecoder) : GeneralPreferencesUiEvent
+    data class UpdateDefaultAudioDecoder(val value: DefaultDecoder) : GeneralPreferencesUiEvent
 }
