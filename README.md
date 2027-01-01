@@ -22,6 +22,37 @@ the [Issues](https://github.com/anilbeesetti/nextplayer/issues) section.**
 
 > For Github releases, you can verify the app with the SHA-256 fingerprint certificate: `D3:7C:AB:F3:67:6C:F5:82:24:FB:24:2C:8D:D2:09:12:9D:05:88:03:79:29:5F:AA:A6:D0:FB:60:7B:EC:13:1B`
 
+## Changes in this fork
+
+This repository is a fork of [anilbeesetti/nextplayer](https://github.com/anilbeesetti/nextplayer). **All changes in this fork were made by Claude, an AI model by Anthropic.** The original player is the work of its authors and contributors.
+
+The store badges and download links below lead to the original app, which does not include these changes.
+
+### Skip intervals
+
+Found in the player's three-dot menu.
+
+- Up to 50 time ranges that are skipped during playback
+- Add, edit, delete, or disable each interval, or turn the whole feature off
+- Mark the start and end of an interval while watching
+- Optional "Skip?" mode that shows a button instead of skipping automatically
+- Intervals are marked on the seek bar and saved between app launches
+
+### Separate double-tap seek for the top half of the screen
+
+- A double tap in the top half seeks by its own amount (30 seconds by default, up to 300)
+- A double tap in the bottom half uses the regular seek increment (10 seconds by default)
+- The exact number of seconds can be typed on an on-screen keypad inside the player
+
+### Default decoders
+
+The video and audio decoders a video starts with can be chosen in the general settings.
+
+### Fixes
+
+- The "previous video" button goes to the previous video instead of restarting the current one
+- Bundled fallback fonts fix missing spaces and stray characters in subtitles (seen on POCO X6 Pro)
+
 ## Screenshots
 
 ### Phone
