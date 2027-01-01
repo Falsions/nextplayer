@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,16 +29,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.anilbeesetti.nextplayer.core.model.DefaultDecoder
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.CancelButton
 import dev.anilbeesetti.nextplayer.core.ui.components.ClickablePreferenceItem
 import dev.anilbeesetti.nextplayer.core.ui.components.ListSectionTitle
 import dev.anilbeesetti.nextplayer.core.ui.components.NextDialog
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
+import dev.anilbeesetti.nextplayer.core.ui.components.RadioTextButton
 import dev.anilbeesetti.nextplayer.core.ui.components.rememberTvListFocusRequester
 import dev.anilbeesetti.nextplayer.core.ui.components.tvFocusDown
 import dev.anilbeesetti.nextplayer.core.ui.components.tvListFocus
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
+import dev.anilbeesetti.nextplayer.settings.composables.OptionsDialog
+import dev.anilbeesetti.nextplayer.settings.extensions.name
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -109,6 +114,38 @@ private fun GeneralPreferencesScreenContent(
                 .padding(horizontal = 16.dp),
         ) {
             if (state.isBusy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            ListSectionTitle(text = stringResource(id = R.string.decoder))
+            Column(
+                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+            ) {
+                ClickablePreferenceItem(
+                    title = stringResource(R.string.video_decoder),
+                    description = state.defaultVideoDecoder.name(),
+                    icon = NextIcons.Decoder,
+                    onClick = {
+                        onAction(
+                            GeneralPreferencesUiEvent.ShowDialog(
+                                GeneralPreferencesDialog.VideoDecoderDialog,
+                            ),
+                        )
+                    },
+                    isFirstItem = true,
+                )
+                ClickablePreferenceItem(
+                    title = stringResource(R.string.audio_decoder),
+                    description = state.defaultAudioDecoder.name(),
+                    icon = NextIcons.Decoder,
+                    onClick = {
+                        onAction(
+                            GeneralPreferencesUiEvent.ShowDialog(
+                                GeneralPreferencesDialog.AudioDecoderDialog,
+                            ),
+                        )
+                    },
+                    isLastItem = true,
+                )
+            }
+
             ListSectionTitle(text = stringResource(id = R.string.user_data))
             Column(
                 verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
@@ -175,6 +212,28 @@ private fun GeneralPreferencesScreenContent(
 
         state.showDialog?.let { dialog ->
             when (dialog) {
+                GeneralPreferencesDialog.VideoDecoderDialog -> DecoderDialog(
+                    title = stringResource(R.string.video_decoder),
+                    options = DefaultDecoder.entries,
+                    selected = state.defaultVideoDecoder,
+                    onSelect = {
+                        onAction(GeneralPreferencesUiEvent.UpdateDefaultVideoDecoder(it))
+                        onAction(GeneralPreferencesUiEvent.ShowDialog(null))
+                    },
+                    onDismiss = { onAction(GeneralPreferencesUiEvent.ShowDialog(null)) },
+                )
+
+                GeneralPreferencesDialog.AudioDecoderDialog -> DecoderDialog(
+                    title = stringResource(R.string.audio_decoder),
+                    options = DefaultDecoder.entries - DefaultDecoder.HW_PLUS,
+                    selected = state.defaultAudioDecoder,
+                    onSelect = {
+                        onAction(GeneralPreferencesUiEvent.UpdateDefaultAudioDecoder(it))
+                        onAction(GeneralPreferencesUiEvent.ShowDialog(null))
+                    },
+                    onDismiss = { onAction(GeneralPreferencesUiEvent.ShowDialog(null)) },
+                )
+
                 GeneralPreferencesDialog.ExportSettingsDialog -> ExportSettingsDialog(
                     includeNetworkConnections = includeNetworkConnections,
                     onIncludeNetworkConnectionsChanged = { includeNetworkConnections = it },
@@ -263,3 +322,23 @@ private fun GeneralPreferencesScreenContent(
         }
     }
 }
+
+@Composable
+private fun DecoderDialog(
+    title: String,
+    options: List<DefaultDecoder>,
+    selected: DefaultDecoder,
+    onSelect: (DefaultDecoder) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    OptionsDialog(text = title, onDismissClick = onDismiss) {
+        items(options) {
+            RadioTextButton(
+                text = it.name(),
+                selected = it == selected,
+                onClick = { onSelect(it) },
+            )
+        }
+    }
+}
+

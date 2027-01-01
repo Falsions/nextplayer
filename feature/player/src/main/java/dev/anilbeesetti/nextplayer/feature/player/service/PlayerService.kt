@@ -1365,13 +1365,14 @@ class PlayerService : MediaSessionService() {
                                 subtitleDelayMilliseconds = subtitleDelay,
                                 subtitleSpeed = subtitleSpeed,
                                 videoDecoderMode = mediaItem.mediaMetadata.videoDecoderMode,
-                                audioDecoderMode = mediaItem.mediaMetadata.audioDecoderMode,
+                                audioDecoderMode = mediaItem.mediaMetadata.audioDecoderMode
+                                    ?: playerPreferences.defaultAudioDecoder.forcedMode(),
                                 ffmpegExtraction = mediaItem.mediaMetadata.ffmpegExtraction ||
                                     preferProgramStreamReader,
                             )
                         }.build(),
                     )
-                }.build().withExternalAudio(uris = externalAudio)
+                }.build().withExternalAudio(uris = externalAudio).withDefaultVideoDecoder()
             }
         }.awaitAll()
     }
@@ -1614,6 +1615,13 @@ class PlayerService : MediaSessionService() {
             }
         }
         publishDecoderState()
+    }
+
+    /** A mode already chosen in the player or by the launching app wins over the setting. */
+    private fun MediaItem.withDefaultVideoDecoder(): MediaItem {
+        if (mediaMetadata.videoDecoderMode != null) return this
+        val mode = playerPreferences.defaultVideoDecoder.forcedMode() ?: return this
+        return withServiceVideoDecoder(mode)
     }
 
     private fun MediaItem.prefersProgramStreamReader(): Boolean =
