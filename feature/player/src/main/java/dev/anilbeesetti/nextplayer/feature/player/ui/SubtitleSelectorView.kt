@@ -34,10 +34,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import dev.anilbeesetti.nextplayer.core.model.PlayerPreferences
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.NextOutlinedTextField
 import dev.anilbeesetti.nextplayer.feature.player.extensions.getName
@@ -57,6 +59,8 @@ fun BoxScope.SubtitleSelectorView(
     player: Player,
     onSelectSubtitleClick: () -> Unit,
     onEvent: (SubtitleOptionsEvent) -> Unit = {},
+    scalePercent: Int,
+    onScaleChange: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val subtitleTracksState = rememberTracksState(
@@ -118,6 +122,11 @@ fun BoxScope.SubtitleSelectorView(
             SpeedInput(
                 value = subtitleOptionsState.speedMultiplier,
                 onValueChange = { subtitleOptionsState.setSpeed(speed = it) },
+            )
+            Spacer(modifier = Modifier.size(16.dp))
+            SizeInput(
+                percent = scalePercent,
+                onPercentChange = onScaleChange,
             )
         }
     }
@@ -217,6 +226,40 @@ private fun SpeedInput(value: Float, onValueChange: (Float) -> Unit) {
         onDecrement = { onValueChange(value - 0.1f) },
     )
 }
+
+@Composable
+private fun SizeInput(percent: Int, onPercentChange: (Int) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        FilledTonalIconButton(
+            onClick = { onPercentChange(percent - SIZE_STEP_PERCENT) },
+            enabled = percent > PlayerPreferences.MIN_SUBTITLE_SCALE_PERCENT,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_remove),
+                contentDescription = null,
+            )
+        }
+        Text(
+            text = "${stringResource(R.string.subtitle_size)}: $percent%",
+            modifier = Modifier.weight(weight = 1f),
+            textAlign = TextAlign.Center,
+        )
+        FilledTonalIconButton(
+            onClick = { onPercentChange(percent + SIZE_STEP_PERCENT) },
+            enabled = percent < PlayerPreferences.MAX_SUBTITLE_SCALE_PERCENT,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_add),
+                contentDescription = null,
+            )
+        }
+    }
+}
+
+private const val SIZE_STEP_PERCENT = 10
 
 @Composable
 private fun NumberChooserInput(

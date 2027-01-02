@@ -356,6 +356,8 @@ internal fun MediaPlayerControls(
                     )
                 },
                 videoContentScale = videoZoomAndContentScaleState.videoContentScale,
+                subtitleScalePercent = playerPreferences.subtitleScalePercent,
+                onSubtitleScaleChange = { onAction(PlayerAction.UpdateSubtitleScale(it)) },
                 renamedVideoTitles = state.renamedVideoTitles,
                 inlineActionCount = inlineActionCount,
                 onDismiss = ::dismissOverlay,

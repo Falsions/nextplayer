@@ -218,6 +218,7 @@ internal fun MediaPlayerContent(
                     showBackground = playerPreferences.subtitleBackground,
                     font = playerPreferences.subtitleFont,
                     textSize = playerPreferences.subtitleTextSize,
+                    scale = playerPreferences.subtitleScalePercent / 100f,
                     textBold = playerPreferences.subtitleTextBold,
                     applyEmbeddedStyles = playerPreferences.applyEmbeddedStyles,
                     useMaterialYouControls = playerPreferences.useMaterialYouControls,

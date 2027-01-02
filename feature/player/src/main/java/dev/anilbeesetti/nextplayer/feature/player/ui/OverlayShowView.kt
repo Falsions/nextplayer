@@ -39,6 +39,8 @@ internal fun BoxScope.OverlayShowView(
     onSelectAudioClick: () -> Unit,
     onSubtitleOptionEvent: (SubtitleOptionsEvent) -> Unit,
     onVideoContentScaleChanged: (VideoContentScale) -> Unit,
+    subtitleScalePercent: Int,
+    onSubtitleScaleChange: (Int) -> Unit,
     hdrEnabled: Boolean = false,
     hdrSwitchInProgress: Boolean = false,
     onHdrEnabledChange: ((Boolean) -> Unit)? = null,
@@ -81,6 +83,8 @@ internal fun BoxScope.OverlayShowView(
         player = player,
         onSelectSubtitleClick = onSelectSubtitleClick,
         onEvent = onSubtitleOptionEvent,
+        scalePercent = subtitleScalePercent,
+        onScaleChange = onSubtitleScaleChange,
         onDismiss = onDismiss,
     )
 

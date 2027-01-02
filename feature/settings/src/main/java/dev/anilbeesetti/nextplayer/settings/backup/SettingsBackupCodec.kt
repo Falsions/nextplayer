@@ -281,6 +281,11 @@ internal class SettingsBackupCodec(private val subtitleEncodings: Set<String>) {
 
             "subtitleTextSize" -> number != null && number in 10.0..60.0
 
+            "subtitleScalePercent" ->
+                number != null &&
+                    number in PlayerPreferences.MIN_SUBTITLE_SCALE_PERCENT.toDouble()..
+                    PlayerPreferences.MAX_SUBTITLE_SCALE_PERCENT.toDouble()
+
             "newVideoThresholdDays" -> number != null && number in 0.0..30.0
 
             "minDurationForFastSeek" -> number != null && number >= 0

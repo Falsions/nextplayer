@@ -94,6 +94,8 @@ class PlayerViewModel(
 
             is PlayerAction.UpdateSubtitleOffset -> updateSubtitleOffset(action.y)
 
+            is PlayerAction.UpdateSubtitleScale -> updateSubtitleScale(action.percent)
+
             is PlayerAction.UpdateTopZoneSeekIncrement -> updateTopZoneSeekIncrement(action.seconds)
 
             is PlayerAction.SetSkipIntervalsEnabled -> setSkipIntervalsEnabled(action.enabled)
@@ -173,6 +175,16 @@ class PlayerViewModel(
     private fun updateSubtitleOffset(y: Float) {
         viewModelScope.launch {
             preferencesRepository.updatePlayerPreferences { it.copy(subtitleOffsetY = y) }
+        }
+    }
+
+    private fun updateSubtitleScale(percent: Int) {
+        val scale = percent.coerceIn(
+            PlayerPreferences.MIN_SUBTITLE_SCALE_PERCENT,
+            PlayerPreferences.MAX_SUBTITLE_SCALE_PERCENT,
+        )
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences { it.copy(subtitleScalePercent = scale) }
         }
     }
 
@@ -273,6 +285,7 @@ sealed interface PlayerAction {
     data class UpdatePlayWhenReady(val playWhenReady: Boolean) : PlayerAction
     data class UpdatePlayerBrightness(val value: Float) : PlayerAction
     data class UpdateSubtitleOffset(val y: Float) : PlayerAction
+    data class UpdateSubtitleScale(val percent: Int) : PlayerAction
     data class UpdateTopZoneSeekIncrement(val seconds: Int) : PlayerAction
     data class SetSkipIntervalsEnabled(val enabled: Boolean) : PlayerAction
     data class SetSkipIntervalsAsk(val ask: Boolean) : PlayerAction

@@ -63,6 +63,10 @@ fun SubtitleView(
     }
     val displayedCues = frozenCues.takeIf { highlighted }
         ?: cuesState.currentCues?.cues
+    // Image subtitles (ASS, PGS) ignore the text size, so the cues themselves are resized.
+    val scaledCues = remember(displayedCues, configuration.scale) {
+        displayedCues?.scaled(configuration.scale)
+    }
     val shouldMeasureBounds by rememberUpdatedState(
         canReposition && !isInPictureInPictureMode && !displayedCues.isNullOrEmpty(),
     )
@@ -144,13 +148,15 @@ fun SubtitleView(
                 ),
             )
             subtitleView.setApplyEmbeddedStyles(configuration.applyEmbeddedStyles)
-            subtitleView.setCues(displayedCues)
+            subtitleView.setCues(scaledCues)
             if (isInPictureInPictureMode) {
-                subtitleView.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION)
+                subtitleView.setFractionalTextSize(
+                    SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * configuration.scale,
+                )
             } else {
                 subtitleView.setFixedTextSize(
                     TypedValue.COMPLEX_UNIT_SP,
-                    configuration.textSize.toFloat(),
+                    configuration.textSize * configuration.scale,
                 )
             }
             subtitleView.doOnPreDraw {
@@ -254,6 +260,7 @@ data class SubtitleConfiguration(
     val showBackground: Boolean,
     val font: Font,
     val textSize: Int,
+    val scale: Float = 1f,
     val textBold: Boolean,
     val applyEmbeddedStyles: Boolean,
     val useMaterialYouControls: Boolean,

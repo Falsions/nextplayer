@@ -264,6 +264,7 @@
     <string name="reset">Скинути</string>
     <string name="delay">Затримка</string>
     <string name="speed">Швидкість</string>
+    <string name="subtitle_size">Розмір субтитрів</string>
     <string name="search">Пошук</string>
     <string name="search_videos_and_folders">Знайти відео та теки</string>
     <string name="recent_searches">Нещодавні пошуки</string>

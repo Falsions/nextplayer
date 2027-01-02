@@ -290,6 +290,7 @@
     <string name="general_name">Основные</string>
     <string name="delay">Задержка</string>
     <string name="speed">Скорость</string>
+    <string name="subtitle_size">Размер субтитров</string>
     <string name="search">Поиск</string>
     <string name="search_videos_and_folders">Поиск видео и папок</string>
     <string name="recent_searches">История поиска</string>
