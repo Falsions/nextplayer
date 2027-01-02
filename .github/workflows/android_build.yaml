@@ -1,8 +1,7 @@
 name: Android Build
 
+# Runs only when started by hand: Actions > Android Build > Run workflow.
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
 
 concurrency:
